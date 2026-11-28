@@ -1969,7 +1969,8 @@
       border-radius: 999px;
     }
     #aboutDialog .settings-header,
-    #aboutMainView {
+    #aboutMainView,
+    #aboutHistoryView {
       user-select: none;
       -webkit-user-select: none;
     }
@@ -7439,9 +7440,9 @@
         <div class="about-summary">
           <div>
             <p id="aboutLeadDescription">A mechanical-style metronome.</p>
-            <p class="about-subnote" data-i18n>This app is under development.</p>
+            <p class="about-subnote" data-i18n>Authentic metronome feel with intuitive controls.</p>
           </div>
-          <span class="version-pill font-mono-num">v0.6.3</span>
+          <span class="version-pill font-mono-num">v1.0.0</span>
         </div>
         <div id="aboutModeBanner" class="mode-switch-banner" hidden>
           <span id="aboutBannerText">Digital Metronome Model 100</span>
@@ -7466,7 +7467,14 @@
 
       <div id="aboutHistoryView" class="about-changelog about-changelog-scroll" hidden>
         <div class="changelog-entry">
-          <div class="changelog-version font-mono-num is-latest">v0.6.3</div>
+          <div class="changelog-version font-mono-num is-latest">v1.0.0</div>
+          <ul class="changelog-list">
+            <li data-i18n>Official app release.</li>
+          </ul>
+        </div>
+        <div id="aboutLegacyHistory" class="about-changelog" hidden>
+        <div class="changelog-entry">
+          <div class="changelog-version font-mono-num">v0.6.3</div>
           <ul class="changelog-list">
             <li data-i18n>Added Complex shadow mode.</li>
           </ul>
@@ -7572,6 +7580,7 @@
           <ul class="changelog-list">
             <li data-i18n>Initial closed beta release.</li>
           </ul>
+        </div>
         </div>
       </div>
 
@@ -7864,8 +7873,9 @@
             'Back': '뒤로',
             'Back to app information': '앱 정보로 돌아가기',
             'A mechanical-style metronome.': '기계식 메트로놈의 모습을 재현한 앱입니다.',
-            'This app is under development.': '현재 개발 중입니다.',
+            'Authentic metronome feel with intuitive controls.': '직관적인 조작으로 실물 메트로놈의 감각을 담았습니다.',
             'Version History': '버전별 변경사항',
+            'Official app release.': '앱 정식 출시',
             'Optimized overall performance and improved control responsiveness.': '전반적인 성능 최적화 및 조작 반응성 개선',
             'Added Complex shadow mode.': '복합 그림자 모드 추가',
             'Improved beat and control sound balance.': '작동음 및 조작음 밸런스 개선',
@@ -8191,7 +8201,7 @@
         isDigitalMode: false,
         digitalUnlocked: false,
         easterEggNumber: 90,
-        lastTitleTapMs: 0,
+        lastTitleTapMs: null,
         digitalModel: 'oled',       // 'oled' | 'lcd'
         digitalBpm: 108,            // 30..300 integer
         digitalMaxBeats: 6,         // 6 | 12
@@ -10928,6 +10938,7 @@
         const btnAboutBack = document.getElementById('btnAboutBack');
         const aboutMainView = document.getElementById('aboutMainView');
         const aboutHistoryView = document.getElementById('aboutHistoryView');
+        const aboutLegacyHistory = document.getElementById('aboutLegacyHistory');
         const aboutPrivacyView = document.getElementById('aboutPrivacyView');
         const btnOpenVersionHistory = document.getElementById('btnOpenVersionHistory');
         const btnOpenPrivacyPolicy = document.getElementById('btnOpenPrivacyPolicy');
@@ -10951,6 +10962,8 @@
         let activeAboutView = 'main';
         let lastAboutTriggerBtn = null;
         let copyFeedbackTimer = null;
+        let lastHistoryTapMs = null;
+        let historyDownPt = null;
 
         function resetCopyFeedback() {
           if (copyFeedbackTimer !== null) {
@@ -11017,8 +11030,10 @@
           aboutHistoryView.hidden = viewName !== 'history';
           aboutPrivacyView.hidden = viewName !== 'privacy';
           btnAboutBack.hidden = isMain;
+          lastHistoryTapMs = null;
           updateAboutHeaderTitle();
           aboutDialogBody.scrollTop = 0;
+          if (viewName === 'history') aboutHistoryView.scrollTop = 0;
           if (viewName !== 'privacy') resetCopyFeedback();
 
           if (!aboutDialogEl.open) return;
@@ -11060,6 +11075,36 @@
         btnAboutBack.addEventListener('click', () => {
           playMicroRatchetClick(2900, 0.15);
           setAboutView('main', true);
+        });
+
+        // Hidden pre-release changelog toggle: double-tap inside Version History view (<= 420ms, scroll-safe)
+        aboutDialogEl.addEventListener('pointerdown', event => {
+          if (aboutHistoryView.hidden) return;
+          historyDownPt = { x: event.clientX, y: event.clientY };
+        }, { passive: true });
+
+        aboutDialogEl.addEventListener('click', event => {
+          if (aboutHistoryView.hidden) return;
+          if (event.target === aboutDialogEl || event.target?.closest?.('button, a')) return;
+          if (historyDownPt) {
+            const moved = Math.hypot(event.clientX - historyDownPt.x, event.clientY - historyDownPt.y);
+            historyDownPt = null;
+            if (moved > 14) {
+              lastHistoryTapMs = null;
+              return;
+            }
+          }
+          const now = performance.now();
+          if (lastHistoryTapMs !== null && now - lastHistoryTapMs <= 420) {
+            lastHistoryTapMs = null;
+            const nextHidden = !aboutLegacyHistory.hidden;
+            aboutLegacyHistory.hidden = nextHidden;
+            if (nextHidden) aboutHistoryView.scrollTop = 0;
+            ensureAudioContext();
+            playMicroRatchetClick(nextHidden ? 2750 : 3250, 0.16);
+          } else {
+            lastHistoryTapMs = now;
+          }
         });
 
         aboutDialogEl.addEventListener('cancel', event => {
@@ -11147,8 +11192,10 @@
             if (dialogId === 'aboutDialog') {
               if (!state.isDigitalMode) {
                 state.easterEggNumber = 90;
-                state.lastTitleTapMs = 0;
+                state.lastTitleTapMs = null;
               }
+              aboutLegacyHistory.hidden = true;
+              lastHistoryTapMs = null;
               setAboutView('main');
               resetCopyFeedback();
             }
@@ -11462,7 +11509,6 @@
       let classicAirSendNode = null;
       let modernAirSendNode = null;
       let noiseBuffer = null;
-      let rawNoiseChannelData = null;
 
       const MECH_PREBAKE_POOL_SIZE = 8;
       const prebakedVoiceBank = {
@@ -11545,7 +11591,12 @@
           try {
             audioCtx = new AudioContextClass({ latencyHint: 'interactive' });
           } catch {
-            audioCtx = new AudioContextClass();
+            try {
+              audioCtx = new AudioContextClass();
+            } catch {
+              // Leave controls usable and allow the next gesture to retry.
+              return null;
+            }
           }
 
           masterGainNode = audioCtx.createGain();
@@ -11604,8 +11655,7 @@
           for (let i = 0; i < bufferLength; i++) {
             channelData[i] = Math.random() * 2 - 1;
           }
-          rawNoiseChannelData = new Float32Array(channelData);
-          warmPrebakedVoiceBank(audioCtx, rawNoiseChannelData);
+          warmPrebakedVoiceBank(audioCtx, new Float32Array(channelData));
 
           audioCtx.addEventListener('statechange', () => {
             if (audioCtx.state === 'running') {
@@ -12072,21 +12122,16 @@
         }
 
         async function bakeDigitalSet() {
-          const [oledAcc, oledNorm, oledSub, lcdAcc, lcdNorm, lcdSub] = await Promise.all([
-            bakeMonoClip(0.068, off => buildDigitalToneGraph(off, off.destination, 0, false, 2, false)),
-            bakeMonoClip(0.068, off => buildDigitalToneGraph(off, off.destination, 0, false, 1, false)),
-            bakeMonoClip(0.068, off => buildDigitalToneGraph(off, off.destination, 0, false, 1, true)),
-            bakeMonoClip(0.060, off => buildDigitalToneGraph(off, off.destination, 0, true, 2, false)),
-            bakeMonoClip(0.060, off => buildDigitalToneGraph(off, off.destination, 0, true, 1, false)),
-            bakeMonoClip(0.060, off => buildDigitalToneGraph(off, off.destination, 0, true, 1, true))
-          ]);
-          if (audioCtx !== liveCtx) return;
-          prebakedVoiceBank.oled.accent = oledAcc;
-          prebakedVoiceBank.oled.normal = oledNorm;
-          prebakedVoiceBank.oled.sub = oledSub;
-          prebakedVoiceBank.lcd.accent = lcdAcc;
-          prebakedVoiceBank.lcd.normal = lcdNorm;
-          prebakedVoiceBank.lcd.sub = lcdSub;
+          const activeLcd = state.digitalModel === 'lcd';
+          for (const isLcd of [activeLcd, !activeLcd]) {
+            const bakeTone = (level, isSub) => bakeMonoClip(isLcd ? 0.060 : 0.068, off =>
+              buildDigitalToneGraph(off, off.destination, 0, isLcd, level, isSub));
+            const [accent, normal, sub] = await Promise.all([
+              bakeTone(2, false), bakeTone(1, false), bakeTone(1, true)
+            ]);
+            if (audioCtx !== liveCtx) return;
+            Object.assign(isLcd ? prebakedVoiceBank.lcd : prebakedVoiceBank.oled, { accent, normal, sub });
+          }
         }
 
         async function bakeMechanicalModel(isWood) {
@@ -12094,25 +12139,18 @@
           const oddKey = isWood ? 'classicOdd' : 'modernOdd';
           const bellKey = isWood ? 'classic' : 'modern';
 
-          const evenPromises = [];
-          const oddPromises = [];
+          const evenPool = [];
+          const oddPool = [];
+          const bakeTick = (isEven, variation) => bakeMonoClip(0.075, off =>
+            buildMechanicalTickGraph(off, off.destination, null, attachOfflineNoise(off), 0, isWood, isEven, false, variation));
           for (let v = 0; v < MECH_PREBAKE_POOL_SIZE; v++) {
-            evenPromises.push(bakeMonoClip(0.075, off => {
-              buildMechanicalTickGraph(off, off.destination, null, attachOfflineNoise(off), 0, isWood, true, false, v);
-            }));
-            oddPromises.push(bakeMonoClip(0.075, off => {
-              buildMechanicalTickGraph(off, off.destination, null, attachOfflineNoise(off), 0, isWood, false, false, v);
-            }));
+            const [even, odd] = await Promise.all([bakeTick(true, v), bakeTick(false, v)]);
+            evenPool.push(even);
+            oddPool.push(odd);
           }
-          const bellPromise = bakeMonoClip(0.90, off => {
+          const bellBuf = await bakeMonoClip(0.90, off => {
             buildMechanicalBellGraph(off, off.destination, attachOfflineNoise(off), 0, isWood);
           });
-
-          const [evenPool, oddPool, bellBuf] = await Promise.all([
-            Promise.all(evenPromises),
-            Promise.all(oddPromises),
-            bellPromise
-          ]);
           if (audioCtx !== liveCtx) return;
           prebakedVoiceBank.mech[evenKey] = evenPool;
           prebakedVoiceBank.mech[oddKey] = oddPool;
@@ -12120,17 +12158,18 @@
         }
 
         try {
-          // Prioritize whichever mode the user is currently playing in for sub-5ms availability
-          if (state.isDigitalMode) {
+          const digitalFirst = state.isDigitalMode;
+          const activeWood = state.modelStyle === 'classic';
+          // Let the initiating gesture schedule its first sound before preparing the bank.
+          await new Promise(resolve => window.setTimeout(resolve, 0));
+          if (digitalFirst) {
             await bakeDigitalSet();
-            await bakeMechanicalModel(state.modelStyle === 'classic');
-            await bakeMechanicalModel(state.modelStyle !== 'classic');
+            await bakeMechanicalModel(activeWood);
           } else {
-            const activeWood = state.modelStyle === 'classic';
             await bakeMechanicalModel(activeWood);
             await bakeDigitalSet();
-            await bakeMechanicalModel(!activeWood);
           }
+          await bakeMechanicalModel(!activeWood);
         } catch {
           // Keep seamless real-time fallback if OfflineAudioContext is restricted on a legacy WebView
         } finally {
@@ -12503,11 +12542,11 @@
         const sessionId = ++playbackSessionId;
         clearPlaybackResumeGuard();
         let startAbortedSync = false;
-        const ctx = ensureAudioContext(willStart ? () => {
+        const ctx = willStart ? ensureAudioContext(() => {
           startAbortedSync = true;
           abortFailedPlaybackStart(sessionId);
-        } : undefined);
-        if (!ctx || ctx.state === 'closed' || (willStart && startAbortedSync)) return;
+        }) : audioCtx;
+        if (!ctx || (willStart && (ctx.state === 'closed' || startAbortedSync))) return;
         modalTestPlayback = willStart && quietExternal;
         lastDisplayedBeat = undefined;
 
@@ -13828,7 +13867,8 @@
           update3DProjectedShadows();
         }
 
-        if (state.isPlaying || Math.abs(state.visualAngleDeg) > 0.04 || state.releasePop !== targetPop) {
+        const returningToCenter = state.activeDragMode !== 'rod-tilt' && Math.abs(state.visualAngleDeg) > 0.04;
+        if (state.isPlaying || returningToCenter || state.releasePop !== targetPop) {
           ensureAnimationLoop();
         } else {
           state.releaseAnimTime = 0;
@@ -14318,8 +14358,8 @@
           ensureAudioContext();
           setBpm(dom.tempoSlider.valueAsNumber);
         });
-        dom.tempoSlider.addEventListener('keydown', event => {
-          if (!state.snapToMaelzel) return;
+        function stepSnappedSlider(event) {
+          if (state.isDigitalMode || !state.snapToMaelzel) return;
           if (event.key === 'ArrowUp' || event.key === 'ArrowRight') {
             event.preventDefault();
             stepBpm(1);
@@ -14327,7 +14367,9 @@
             event.preventDefault();
             stepBpm(-1);
           }
-        });
+        }
+        dom.tempoSlider.addEventListener('keydown', stepSnappedSlider);
+        document.getElementById('syncTempoRange').addEventListener('keydown', stepSnappedSlider);
 
         // 4) Bell division buttons, slider, and left pull-rod lever
         dom.bellButtons.forEach((btn) => {
@@ -16022,7 +16064,7 @@
 
           state.isDigitalMode = true;
           state.easterEggNumber = 90;
-          state.lastTitleTapMs = 0;
+          state.lastTitleTapMs = null;
 
           playEasterEggChime(100);
           syncDigitalThemeAttributes();
@@ -16068,7 +16110,7 @@
           state.digitalAccents = getDefaultAccentsForBeats(state.digitalBeats);
           state.isDigitalMode = false;
           state.easterEggNumber = 90;
-          state.lastTitleTapMs = 0;
+          state.lastTitleTapMs = null;
 
           playMicroRatchetClick(2400, 0.18);
           syncDigitalThemeAttributes();
@@ -16111,6 +16153,8 @@
           state.backgroundPlay = false;
           state.tiltToStart = true;
           state.tiltLaunchActive = false;
+          state.isLatched = true;
+          state.tapTimestamps.length = 0;
           state.preSwing = false;
           state.autoLatch = false;
           state.shadowMode = 'simple';
@@ -16125,7 +16169,7 @@
           state.isDigitalMode = false;
           state.digitalUnlocked = false;
           state.easterEggNumber = 90;
-          state.lastTitleTapMs = 0;
+          state.lastTitleTapMs = null;
           state.digitalModel = 'oled';
           state.digitalBpm = 108;
           state.digitalMaxBeats = 6;
@@ -16154,6 +16198,7 @@
           if (restoreUiFromBack) restoreUiFromBack();
           sharedAppearanceApi?.resetToDefaults();
           syncDigitalThemeAttributes();
+          settleMechanicalPendulum();
 
           document.documentElement.dataset.tiltStart = 'true';
           dom.tiltStartToggles.forEach(btn => btn.setAttribute('aria-pressed', 'true'));
@@ -16390,9 +16435,9 @@
           ensureAudioContext();
           const now = performance.now();
           if (state.easterEggNumber === 90) {
-            if (now - state.lastTitleTapMs <= 420) {
+            if (state.lastTitleTapMs !== null && now - state.lastTitleTapMs <= 420) {
               state.easterEggNumber = 91;
-              state.lastTitleTapMs = 0;
+              state.lastTitleTapMs = null;
               playEasterEggChime(91);
               syncAboutDialogLocale?.();
             } else {
@@ -16739,22 +16784,12 @@
             setDigSettingsOpen(false);
           }
         });
-        document.addEventListener('keydown', e => {
-          if (e.defaultPrevented || MODAL_DIALOG_IDS.some(id => document.getElementById(id)?.open)) return;
-          if (e.key === 'Escape' && !digSettingsPanel.hidden) {
-            if (activeDigSettingsView === 'advanced') {
-              setDigSettingsView('main');
-            } else {
-              setDigSettingsOpen(false);
-            }
-          }
-        });
-
         // Digital Settings Controls (Bound Strictly Once)
         function applyDigitalModelChoice(next) {
           if (next === state.digitalModel) return;
           ensureAudioContext();
           state.digitalModel = next;
+          if (state.isPlaying && state.isDigitalMode) reanchorTempoWithoutPhaseJump(state.digitalBpm);
           syncDigitalThemeAttributes();
           syncDigitalSettingsUi();
           syncDigitalTempoDisplays();
