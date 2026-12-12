@@ -1693,6 +1693,9 @@
     ) {
       direction: rtl;
     }
+    :root[data-text-dir="rtl"] :is(#tickSoundChoices, #tickSoundNarrowChoices) {
+      direction: rtl;
+    }
 
     /* Audio Sync modal: RTL labels & header, physical LTR time/slider axes */
     :root[data-text-dir="rtl"] #audioSyncDialog .sync-header-lead {
@@ -3031,6 +3034,9 @@
     .mode-cycle-badge[data-tone="sky"] {
       --cycle-color: #38bdf8;
     }
+    .mode-cycle-badge[data-tone="violet"] {
+      --cycle-color: #c4b5fd;
+    }
     .mode-cycle-swap {
       font-size: 11.5px;
       line-height: 1;
@@ -3683,6 +3689,12 @@
       background: rgba(2, 132, 199, 0.11);
       color: #0369a1;
     }
+    :root:is([data-background="light"], [data-background="mid-light"]) .settings-panel .mode-cycle-badge[data-tone="violet"] {
+      --cycle-color: #6d28d9;
+      border-color: rgba(109, 40, 217, 0.30);
+      background: rgba(124, 58, 237, 0.10);
+      color: #6d28d9;
+    }
 
     /* Sliders & Volume Well inside Light Settings Panel */
     :root:is([data-background="light"], [data-background="mid-light"]) .settings-panel .setting-range input[type="range"].studio-slider {
@@ -4270,6 +4282,8 @@
       #modelStyleSetting > .model-options,
       #bellModeExpanded > .background-options,
       #directionChoices,
+      #tickSoundChoices,
+      #tickSoundNarrowChoices,
       #shadowModeChoices,
       #digModelSetting > .dig-grid-2,
       #digMaxBeatsExpanded > .dig-grid-2,
@@ -4287,6 +4301,8 @@
       #modelStyleSetting > .model-options,
       #bellModeExpanded > .background-options,
       #directionChoices,
+      #tickSoundChoices,
+      #tickSoundNarrowChoices,
       #shadowModeChoices,
       #digModelSetting > .dig-grid-2,
       #digMaxBeatsExpanded > .dig-grid-2,
@@ -4306,6 +4322,8 @@
         #modelStyleSetting > .model-options,
         #bellModeExpanded > .background-options,
         #directionChoices,
+        #tickSoundChoices,
+        #tickSoundNarrowChoices,
         #shadowModeChoices,
         #digModelSetting > .dig-grid-2,
         #digMaxBeatsExpanded > .dig-grid-2,
@@ -4321,6 +4339,8 @@
       #modelStyleSetting > .model-options,
       #bellModeExpanded > .background-options,
       #directionChoices,
+      #tickSoundChoices,
+      #tickSoundNarrowChoices,
       #shadowModeChoices,
       #digModelSetting > .dig-grid-2,
       #digMaxBeatsExpanded > .dig-grid-2,
@@ -4338,6 +4358,8 @@
       #modelStyleSetting > .model-options,
       #bellModeExpanded > .background-options,
       #directionChoices,
+      #tickSoundChoices,
+      #tickSoundNarrowChoices,
       #shadowModeChoices,
       #digModelSetting > .dig-grid-2,
       #digMaxBeatsExpanded > .dig-grid-2,
@@ -4352,6 +4374,8 @@
       #modelStyleSetting > .model-options,
       #bellModeExpanded > .background-options,
       #directionChoices,
+      #tickSoundChoices,
+      #tickSoundNarrowChoices,
       #shadowModeChoices,
       #digModelSetting > .dig-grid-2,
       #digMaxBeatsExpanded > .dig-grid-2,
@@ -4369,6 +4393,8 @@
         #modelStyleSetting > .model-options,
         #bellModeExpanded > .background-options,
         #directionChoices,
+        #tickSoundChoices,
+        #tickSoundNarrowChoices,
         #shadowModeChoices,
         #digModelSetting > .dig-grid-2,
         #digMaxBeatsExpanded > .dig-grid-2,
@@ -4384,6 +4410,8 @@
       #modelStyleSetting > .model-options,
       #bellModeExpanded > .background-options,
       #directionChoices,
+      #tickSoundChoices,
+      #tickSoundNarrowChoices,
       #shadowModeChoices,
       #digModelSetting > .dig-grid-2,
       #digMaxBeatsExpanded > .dig-grid-2,
@@ -4783,22 +4811,54 @@
       font-size: 12px;
       font-weight: 600;
     }
-    #settingsPanel:is([data-stage="3"], [data-stage="4"], [data-stage="5"]) .shadow-mode-setting-group {
+    /* Beat Sound (1x4 default capsule -> narrow 2-way + invert checkbox -> Stage 3-5 quick cycle) */
+    .tick-sound-responsive {
+      container: ticksound / inline-size;
+    }
+    .tick-sound-options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .tick-sound-options > .appearance-choice {
+      min-width: 0;
+      padding-inline: 3px;
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tick-sound-narrow {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    @container ticksound (max-width: 288px) {
+      .tick-sound-options { display: none; }
+      .tick-sound-narrow { display: flex; }
+    }
+    @media (max-width: 340px) {
+      .tick-sound-options { display: none; }
+      .tick-sound-narrow { display: flex; }
+    }
+    #settingsPanel[data-stage="5"] :is(#btnDirectionToggle, #btnTickSoundCycle) {
+      grid-column: auto;
+    }
+
+    #settingsPanel:is([data-stage="2"], [data-stage="3"], [data-stage="4"], [data-stage="5"]) .shadow-mode-setting-group {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    #settingsPanel:is([data-stage="3"], [data-stage="4"], [data-stage="5"]) .shadow-mode-setting-group > .setting-label {
+    #settingsPanel:is([data-stage="2"], [data-stage="3"], [data-stage="4"], [data-stage="5"]) .shadow-mode-setting-group > .setting-label {
       font-size: 11px;
       white-space: nowrap;
     }
-    #settingsPanel:is([data-stage="3"], [data-stage="4"], [data-stage="5"]) .shadow-mode-setting-group > .shadow-mode-options {
+    #settingsPanel:is([data-stage="2"], [data-stage="3"], [data-stage="4"], [data-stage="5"]) .shadow-mode-setting-group > .shadow-mode-options {
       flex: none;
       width: min(212px, 70%);
       margin-top: 0;
     }
-    #settingsPanel:is([data-stage="3"], [data-stage="4"], [data-stage="5"]) #shadowModeChoices > .appearance-choice {
+    #settingsPanel:is([data-stage="2"], [data-stage="3"], [data-stage="4"], [data-stage="5"]) #shadowModeChoices > .appearance-choice {
       min-height: 26px;
       padding: 2px 4px;
     }
@@ -6605,6 +6665,28 @@
             </div>
           </fieldset>
 
+          <fieldset id="tickSoundExpanded" class="stage-expanded-only">
+            <legend id="tickSoundLabel" data-i18n>Beat Sound</legend>
+            <div class="tick-sound-responsive">
+              <div id="tickSoundChoices" class="tick-sound-options">
+                <button type="button" class="appearance-choice" data-tick-sound="tick-tock" aria-pressed="true" data-i18n>Tick-Tock</button>
+                <button type="button" class="appearance-choice" data-tick-sound="tock-tick" aria-pressed="false" data-i18n>Tock-Tick</button>
+                <button type="button" class="appearance-choice" data-tick-sound="tick-only" aria-pressed="false" data-i18n>Tick Only</button>
+                <button type="button" class="appearance-choice" data-tick-sound="tock-only" aria-pressed="false" data-i18n>Tock Only</button>
+              </div>
+              <div id="tickSoundNarrowWrap" class="tick-sound-narrow">
+                <div id="tickSoundNarrowChoices" class="background-options">
+                  <button id="btnTickNarrowAlt" type="button" class="appearance-choice" aria-pressed="true">Tick-Tock</button>
+                  <button id="btnTickNarrowSingle" type="button" class="appearance-choice" aria-pressed="false">Tick Only</button>
+                </div>
+                <button id="btnTickNarrowInvert" type="button" class="control-button option-button state-toggle setting-cell-button" aria-pressed="false">
+                  <span data-i18n>Invert Tick-Tock Sound</span>
+                  <span class="toggle-check" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </fieldset>
+
           <fieldset id="pendulumDisplayExpanded" class="stage-expanded-only">
             <legend data-i18n>Pendulum &amp; Display</legend>
             <div class="setting-toggles">
@@ -6632,6 +6714,10 @@
               data-direction="left" aria-label="First Beat Direction: Left. Switch to Right.">
               <span data-i18n>First Beat</span>
               <span id="directionBadge" class="direction-badge mode-cycle-badge" data-direction="left"><span id="directionBadgeText">LEFT</span><span class="mode-cycle-swap" aria-hidden="true">⇄</span></span>
+            </button>
+            <button id="btnTickSoundCycle" type="button" class="control-button option-button setting-cell-button quick-grid-span-full">
+              <span data-i18n>Beat Sound</span>
+              <span id="tickSoundBadge" class="mode-cycle-badge" data-tone="emerald"><span id="tickSoundBadgeText">Tick-Tock</span><span class="mode-cycle-swap" aria-hidden="true">⇄</span></span>
             </button>
             <button id="btnTiltStartToggle" data-tiltstart-toggle type="button" class="control-button option-button state-toggle setting-cell-button" aria-pressed="true">
               <span data-i18n>Tilt to Start</span>
@@ -7442,7 +7528,7 @@
             <p id="aboutLeadDescription">A mechanical-style metronome.</p>
             <p class="about-subnote" data-i18n>Authentic metronome feel with intuitive controls.</p>
           </div>
-          <span class="version-pill font-mono-num">v1.0.0</span>
+          <span class="version-pill font-mono-num">v1.0.1</span>
         </div>
         <div id="aboutModeBanner" class="mode-switch-banner" hidden>
           <span id="aboutBannerText">Digital Metronome Model 100</span>
@@ -7467,7 +7553,13 @@
 
       <div id="aboutHistoryView" class="about-changelog about-changelog-scroll" hidden>
         <div class="changelog-entry">
-          <div class="changelog-version font-mono-num is-latest">v1.0.0</div>
+          <div class="changelog-version font-mono-num is-latest">v1.0.1</div>
+          <ul class="changelog-list">
+            <li data-i18n>Added Beat Sound option.</li>
+          </ul>
+        </div>
+        <div class="changelog-entry">
+          <div class="changelog-version font-mono-num">v1.0.0</div>
           <ul class="changelog-list">
             <li data-i18n>Official app release.</li>
           </ul>
@@ -7875,6 +7967,7 @@
             'A mechanical-style metronome.': '기계식 메트로놈의 모습을 재현한 앱입니다.',
             'Authentic metronome feel with intuitive controls.': '직관적인 조작으로 실물 메트로놈의 감각을 담았습니다.',
             'Version History': '버전별 변경사항',
+            'Added Beat Sound option.': '작동음 선택 옵션 추가',
             'Official app release.': '앱 정식 출시',
             'Optimized overall performance and improved control responsiveness.': '전반적인 성능 최적화 및 조작 반응성 개선',
             'Added Complex shadow mode.': '복합 그림자 모드 추가',
@@ -7916,6 +8009,12 @@
             'ShadowOff': '끔',
             'ShadowSimple': '단순',
             'ShadowComplex': '복합',
+            'Beat Sound': '작동음',
+            'Tick-Tock': '틱-톡',
+            'Tock-Tick': '톡-틱',
+            'Tick Only': '틱만',
+            'Tock Only': '톡만',
+            'Invert Tick-Tock Sound': '틱-톡 소리 반전',
             'First Beat Direction: Left. Switch to Right.': '첫 박 방향은 왼쪽입니다. 오른쪽으로 전환합니다.',
             'First Beat Direction: Right. Switch to Left.': '첫 박 방향은 오른쪽입니다. 왼쪽으로 전환합니다.',
             'Left': '왼쪽',
@@ -8172,6 +8271,7 @@
         isLatched: true,        // Whether the pendulum is stowed (or stowing) in the top clip
         pendingLatchClick: false,
         shadowMode: 'simple',   // 'off' | 'simple' (default) | 'complex'
+        tickSoundMode: 'tick-tock', // 'tick-tock' (default) | 'tock-tick' | 'tick-only' | 'tock-only'
         coarseSyncMs: 0,        // Plan A coarse audio-visual sync base: 0 | 200 | 400 | 600 | 800 | 1000
         fineSyncMs: 0,          // Plan A fine audio-visual sync offset: -100..+100 (step 5)
         releasePop: 0,          // 0 = latched back near sloped wall, 1 = sprung forward into vertical swing plane
@@ -8330,6 +8430,13 @@
         preSwingToggles: Array.from(document.querySelectorAll('[data-preswing-toggle]')),
         autoLatchToggles: Array.from(document.querySelectorAll('[data-autolatch-toggle]')),
         shadowModeButtons: Array.from(document.querySelectorAll('[data-shadow-mode]')),
+        tickSoundButtons: Array.from(document.querySelectorAll('[data-tick-sound]')),
+        btnTickNarrowAlt: document.getElementById('btnTickNarrowAlt'),
+        btnTickNarrowSingle: document.getElementById('btnTickNarrowSingle'),
+        btnTickNarrowInvert: document.getElementById('btnTickNarrowInvert'),
+        btnTickSoundCycle: document.getElementById('btnTickSoundCycle'),
+        tickSoundBadge: document.getElementById('tickSoundBadge'),
+        tickSoundBadgeText: document.getElementById('tickSoundBadgeText'),
         ratchetToggles: Array.from(document.querySelectorAll('[data-ratchet-toggle]')),
         bgPlayToggles: Array.from(document.querySelectorAll('[data-bgplay-toggle]')),
         muteToggles: Array.from(document.querySelectorAll('[data-mute-toggle]')),
@@ -9538,6 +9645,9 @@
         } else if (typeof saved.shadowMode === 'boolean') {
           state.shadowMode = saved.shadowMode ? 'simple' : 'off';
         }
+        if (saved.tickSoundMode === 'tick-tock' || saved.tickSoundMode === 'tock-tick' || saved.tickSoundMode === 'tick-only' || saved.tickSoundMode === 'tock-only') {
+          state.tickSoundMode = saved.tickSoundMode;
+        }
         if (saved.bellMode === 'classic' || saved.bellMode === 'slider') {
           state.bellMode = saved.bellMode;
         }
@@ -9579,6 +9689,7 @@
             preSwing: state.preSwing,
             autoLatch: state.autoLatch,
             shadowMode: state.shadowMode,
+            tickSoundMode: state.tickSoundMode,
             volumePercent: state.volumePercent,
             isMuted: state.isMuted,
             coarseSyncMs: state.coarseSyncMs,
@@ -10739,6 +10850,7 @@
           invalidateSettingsMetrics();
           applyBackgroundMode(theme.background);
           updateDirection(state.firstBeatDirection);
+          applyTickSoundModeUi();
           syncPendulumOrPartsLabel();
           updateSettingsHeaderTitle();
           updateSettingsLayout(false);
@@ -12386,6 +12498,32 @@
         }
       }
 
+      function resolveMechanicalIsEvenTick(beatIdx) {
+        const isEvenBeat = (Math.abs(beatIdx) % 2 === 0);
+        switch (state.tickSoundMode) {
+          case 'tock-tick': return !isEvenBeat;
+          case 'tick-only': return true;
+          case 'tock-only': return false;
+          default: return isEvenBeat;
+        }
+      }
+
+      function rescheduleUpcomingMechanicalTicks() {
+        if (!state.isPlaying || state.isDigitalMode || !audioCtx) return;
+        const cutoff = audioCtx.currentTime + 0.006;
+        for (let i = 0; i < scheduledEvents.length; i++) {
+          const ev = scheduledEvents[i];
+          if (ev.isDigital || ev.time <= cutoff) continue;
+          const nextEven = resolveMechanicalIsEvenTick(ev.beatIndex);
+          if (ev.isEvenTick === nextEven) continue;
+          ev.isEvenTick = nextEven;
+          if (!ev.silent) {
+            if (ev.cancelTickFn) ev.cancelTickFn();
+            ev.cancelTickFn = scheduleMechanicalTick(ev.time, nextEven, false);
+          }
+        }
+      }
+
       function scheduleMechanicalBeats(now, earliestPhase, horizon) {
         state.nextBeatIndex = Math.max(state.nextBeatIndex, Math.ceil(earliestPhase - PHASE_EPSILON));
         while (true) {
@@ -12395,7 +12533,7 @@
           const safeTime = Math.max(now + 0.002, beatTime);
           const beatIdx = state.nextBeatIndex;
           const isPickupPreBeat = beatIdx < 0;
-          const isEvenTick = (Math.abs(beatIdx) % 2 === 0);
+          const isEvenTick = resolveMechanicalIsEvenTick(beatIdx);
           const hasBell = !isPickupPreBeat && state.bellBeats > 0 && (beatIdx % state.bellBeats === 0);
 
           const silent = isMetronomeAudioSilent();
@@ -13401,6 +13539,43 @@
         }
       }
       shadowSystemInitialized = true;
+
+      const TICK_SOUND_MODES = ['tick-tock', 'tock-tick', 'tick-only', 'tock-only'];
+      const TICK_SOUND_META = {
+        'tick-tock': { key: 'Tick-Tock', tone: 'emerald' },
+        'tock-tick': { key: 'Tock-Tick', tone: 'amber' },
+        'tick-only': { key: 'Tick Only', tone: 'sky' },
+        'tock-only': { key: 'Tock Only', tone: 'violet' }
+      };
+
+      function applyTickSoundModeUi() {
+        const mode = TICK_SOUND_MODES.includes(state.tickSoundMode) ? state.tickSoundMode : 'tick-tock';
+        state.tickSoundMode = mode;
+        const isSingle = mode === 'tick-only' || mode === 'tock-only';
+        const isInverted = mode === 'tock-tick' || mode === 'tock-only';
+
+        for (const btn of dom.tickSoundButtons) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.tickSound === mode));
+        }
+        if (dom.btnTickNarrowAlt) {
+          dom.btnTickNarrowAlt.setAttribute('aria-pressed', String(!isSingle));
+          dom.btnTickNarrowAlt.textContent = translate(isInverted ? 'Tock-Tick' : 'Tick-Tock');
+        }
+        if (dom.btnTickNarrowSingle) {
+          dom.btnTickNarrowSingle.setAttribute('aria-pressed', String(isSingle));
+          dom.btnTickNarrowSingle.textContent = translate(isInverted ? 'Tock Only' : 'Tick Only');
+        }
+        if (dom.btnTickNarrowInvert) {
+          dom.btnTickNarrowInvert.setAttribute('aria-pressed', String(isInverted));
+        }
+        const meta = TICK_SOUND_META[mode];
+        if (dom.tickSoundBadge) {
+          dom.tickSoundBadge.dataset.tone = meta.tone;
+        }
+        if (dom.tickSoundBadgeText) {
+          dom.tickSoundBadgeText.textContent = translate(meta.key);
+        }
+      }
 
       function applyShadowModeUi() {
         const mode = (state.shadowMode === 'off' || state.shadowMode === 'complex') ? state.shadowMode : 'simple';
@@ -14454,6 +14629,45 @@
           });
         }
 
+        function setTickSoundMode(nextMode) {
+          if (!TICK_SOUND_MODES.includes(nextMode) || nextMode === state.tickSoundMode) return;
+          ensureAudioContext();
+          state.tickSoundMode = nextMode;
+          applyTickSoundModeUi();
+          rescheduleUpcomingMechanicalTicks();
+          const settingsPanelEl = document.getElementById('settingsPanel');
+          if (settingsPanelEl && !settingsPanelEl.hidden) {
+            fitLocalizedUiText(settingsPanelEl);
+          }
+          playMicroRatchetClick(3100, 0.18);
+          savePlaybackState();
+        }
+
+        for (const btn of dom.tickSoundButtons) {
+          btn.addEventListener('click', () => setTickSoundMode(btn.dataset.tickSound));
+        }
+        dom.btnTickNarrowAlt.addEventListener('click', () => {
+          const isInv = state.tickSoundMode === 'tock-tick' || state.tickSoundMode === 'tock-only';
+          setTickSoundMode(isInv ? 'tock-tick' : 'tick-tock');
+        });
+        dom.btnTickNarrowSingle.addEventListener('click', () => {
+          const isInv = state.tickSoundMode === 'tock-tick' || state.tickSoundMode === 'tock-only';
+          setTickSoundMode(isInv ? 'tock-only' : 'tick-only');
+        });
+        dom.btnTickNarrowInvert.addEventListener('click', () => {
+          const invertMap = {
+            'tick-tock': 'tock-tick',
+            'tock-tick': 'tick-tock',
+            'tick-only': 'tock-only',
+            'tock-only': 'tick-only'
+          };
+          setTickSoundMode(invertMap[state.tickSoundMode] || 'tock-tick');
+        });
+        dom.btnTickSoundCycle.addEventListener('click', () => {
+          const nextIdx = (TICK_SOUND_MODES.indexOf(state.tickSoundMode) + 1) % TICK_SOUND_MODES.length;
+          setTickSoundMode(TICK_SOUND_MODES[nextIdx]);
+        });
+
         function toggleBackgroundPlay() {
           ensureAudioContext();
           state.backgroundPlay = !state.backgroundPlay;
@@ -14590,6 +14804,7 @@
       dom.preSwingToggles.forEach(btn => btn.setAttribute('aria-pressed', String(state.preSwing)));
       dom.autoLatchToggles.forEach(btn => btn.setAttribute('aria-pressed', String(state.autoLatch)));
       applyShadowModeUi();
+      applyTickSoundModeUi();
       dom.ratchetToggles.forEach(button => button.setAttribute('aria-pressed', state.ratchetSound));
       dom.bgPlayToggles.forEach(btn => btn.setAttribute('aria-pressed', String(state.backgroundPlay)));
       callAndroidBridge('setBackgroundPlay', Boolean(state.backgroundPlay));
@@ -16158,6 +16373,7 @@
           state.preSwing = false;
           state.autoLatch = false;
           state.shadowMode = 'simple';
+          state.tickSoundMode = 'tick-tock';
           state.rodScaleModern = false;
           state.rodScaleClassic = true;
           state.volumePercent = 97;
@@ -16205,6 +16421,7 @@
           dom.preSwingToggles.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
           dom.autoLatchToggles.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
           applyShadowModeUi();
+          applyTickSoundModeUi();
           dom.ratchetToggles.forEach(btn => btn.setAttribute('aria-pressed', 'true'));
           dom.bgPlayToggles.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
           callAndroidBridge('setBackgroundPlay', false);
