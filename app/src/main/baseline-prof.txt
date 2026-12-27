@@ -1,0 +1,3 @@
+# Lets the Play Store compile the whole app while installing it, so that even its first starts are fast.
+HSPLcom/model90/metronome/**->**(**)**
+Lcom/model90/metronome/**;
